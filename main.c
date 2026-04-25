@@ -147,10 +147,10 @@ void linep(Point2D p1, Point2D p2)
 
 void circlef(float cx, float cy, float r)
 {
-    for(float i = 0; i < 2*M_PI; i += M_PI/90)
+    for (float i = 0; i < 2 * M_PI; i += M_PI / 90)
     {
-        float x = cx + cos(i)*r;
-        float y = cy + sin(i)*r;
+        float x = cx + cos(i) * r;
+        float y = cy + sin(i) * r;
         pointf(x, y);
     }
 }
@@ -162,13 +162,12 @@ void circlep(Point2D p, float r)
 
 void torus(float cx, float cy, float ir, float tr)
 {
-    for(float i = 0; i < 2*M_PI; i += M_PI/90)
+    for (float i = 0; i < 2 * M_PI; i += M_PI / 90)
     {
-        float tx = cx + cos(i)*ir;
-        float ty = cy + sin(i)*ir;
+        float tx = cx + cos(i) * ir;
+        float ty = cy + sin(i) * ir;
         circlef(tx, ty, tr);
     }
-
 }
 
 Point2D project(Point3D p)
