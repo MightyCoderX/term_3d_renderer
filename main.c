@@ -1,8 +1,10 @@
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
+#include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <signal.h>
@@ -23,6 +25,8 @@ const int frame_time_us = 1e6 / FPS;
 
 #define stroke(color) printf("%s", color)
 
+#define arrlen(arr) sizeof(arr) / sizeof(arr[0])
+
 struct winsize win;
 float width, height;
 
@@ -31,11 +35,29 @@ typedef struct {
     float y;
 } Vec2f;
 
+Vec2f vec2f(float x, float y)
+{
+    return (Vec2f) { x, y };
+}
+
 typedef struct {
     float x;
     float y;
     float z;
 } Vec3f;
+
+Vec3f vec3f(float x, float y, float z)
+{
+    return (Vec3f) { x, y, z };
+}
+
+Vec3f vec3f_scale(Vec3f v, float s)
+{
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+    return v;
+}
 
 char* p2d_to_str(Vec2f p)
 {
@@ -179,6 +201,18 @@ Vec2f project(Vec3f p)
     };
 }
 
+Vec3f translate_x(Vec3f p, float dx)
+{
+    p.x += dx;
+    return p;
+}
+
+Vec3f translate_y(Vec3f p, float dy)
+{
+    p.y += dy;
+    return p;
+}
+
 Vec3f translate_z(Vec3f p, float dz)
 {
     p.z += dz;
@@ -218,6 +252,24 @@ Vec3f rotate_z(Vec3f p, float angle)
     return p;
 }
 
+Vec3f scale_x(Vec3f p, float sx)
+{
+    p.x *= sx;
+    return p;
+}
+
+Vec3f scale_y(Vec3f p, float sy)
+{
+    p.y *= sy;
+    return p;
+}
+
+Vec3f scale_z(Vec3f p, float sz)
+{
+    p.z *= sz;
+    return p;
+}
+
 void cleanup(void)
 {
     cursor_show();
@@ -231,46 +283,204 @@ void sighandle(int sig)
     exit(0);
 }
 
-#define VERTEX_COUNT 8
-Vec3f vertexes[VERTEX_COUNT] = {
-    {  0.5,  0.5, -0.5 },
-    {  0.5, -0.5, -0.5 },
-    { -0.5, -0.5, -0.5 },
-    { -0.5,  0.5, -0.5 },
+typedef struct {
+    int x;
+    int y;
+} Vec2i;
 
-    {  0.5,  0.5,  0.5 },
-    {  0.5, -0.5,  0.5 },
-    { -0.5, -0.5,  0.5 },
-    { -0.5,  0.5,  0.5 },
-};
+Vec2i vec2i(int x, int y)
+{
+    return (Vec2i) { x, y };
+}
 
-#define EDGE_COUNT 12
-int edges[EDGE_COUNT][4] = {
-    { 0, 1 },
-    { 1, 2 },
-    { 2, 3 },
-    { 3, 0 },
+typedef struct {
+    Vec3f* vertexes;
+    size_t vertex_count;
+    size_t edge_count;
+    Vec2i* edges;
+    Vec3f pos;
+} Shape;
 
-    { 4, 5 },
-    { 5, 6 },
-    { 6, 7 },
-    { 7, 4 },
+void shape_init(Shape* s, size_t vertex_count, size_t edge_count)
+{
+    s->vertexes = malloc(vertex_count * sizeof(Vec3f));
+    s->vertex_count = vertex_count;
+    s->edges = malloc(edge_count * sizeof(Vec2i));
+    s->edge_count = edge_count;
+    s->pos = vec3f(0, 0, 0);
+}
 
-    { 0, 4 },
-    { 1, 5 },
-    { 2, 6 },
-    { 3, 7 },
-};
+void shape_free(Shape s)
+{
+    free(s.vertexes);
+    free(s.edges);
+}
+
+Shape shape_from_arrays(Vec3f* vertexes, size_t vertex_count, Vec2i* edges,
+    size_t edge_count)
+{
+    Shape s;
+    shape_init(&s, vertex_count, edge_count);
+    memcpy(s.vertexes, vertexes, s.vertex_count * sizeof(Vec3f));
+    memcpy(s.edges, edges, s.edge_count * sizeof(Vec2i));
+
+    return s;
+}
+
+void shape_copy(Shape* dst, const Shape* src)
+{
+    shape_init(dst, src->vertex_count, src->edge_count);
+    memcpy(dst->vertexes, src->vertexes, src->vertex_count * sizeof(Vec3f));
+    memcpy(dst->edges, src->edges, src->edge_count * sizeof(Vec2i));
+    dst->pos = src->pos;
+}
+
+void shape_apply_function(Shape s, float value, Vec3f (*func)(Vec3f, float))
+{
+    for (size_t i = 0; i < s.vertex_count; i++)
+    {
+        Vec3f ver = s.vertexes[i];
+        ver = func(ver, value);
+        s.vertexes[i] = ver;
+    }
+}
+
+void shape_translate_x(Shape s, float dx)
+{
+    shape_apply_function(s, dx, translate_x);
+}
+
+void shape_translate_y(Shape s, float dy)
+{
+    shape_apply_function(s, dy, translate_y);
+}
+
+void shape_translate_z(Shape s, float dz)
+{
+    shape_apply_function(s, dz, translate_z);
+}
+
+void shape_translate(Shape s, Vec3f dr)
+{
+    shape_translate_x(s, dr.x);
+    shape_translate_y(s, dr.y);
+    shape_translate_z(s, dr.z);
+}
+
+void shape_rot_x(Shape s, float angle)
+{
+    shape_translate(s, vec3f_scale(s.pos, -1));
+    shape_apply_function(s, angle, rotate_x);
+    shape_translate(s, s.pos);
+}
+
+void shape_rot_y(Shape s, float angle)
+{
+    shape_translate(s, vec3f_scale(s.pos, -1));
+    shape_apply_function(s, angle, rotate_y);
+    shape_translate(s, s.pos);
+}
+
+void shape_rot_z(Shape s, float angle)
+{
+    shape_translate(s, vec3f_scale(s.pos, -1));
+    shape_apply_function(s, angle, rotate_z);
+    shape_translate(s, s.pos);
+}
+
+void shape_scale_x(Shape sh, float sx)
+{
+    shape_apply_function(sh, sx, scale_x);
+}
+
+void shape_scale_y(Shape sh, float sy)
+{
+    shape_apply_function(sh, sy, scale_y);
+}
+
+void shape_scale_z(Shape sh, float sz)
+{
+    shape_apply_function(sh, sz, scale_z);
+}
+
+void shape_scale_xyz(Shape sh, float sx, float sy, float sz)
+{
+    shape_scale_x(sh, sx);
+    shape_scale_y(sh, sy);
+    shape_scale_z(sh, sz);
+}
+
+Shape cube(Vec3f pos)
+{
+    Vec3f vertexes[] = {
+        {  0.5,  0.5, -0.5 },
+        {  0.5, -0.5, -0.5 },
+        { -0.5, -0.5, -0.5 },
+        { -0.5,  0.5, -0.5 },
+
+        {  0.5,  0.5,  0.5 },
+        {  0.5, -0.5,  0.5 },
+        { -0.5, -0.5,  0.5 },
+        { -0.5,  0.5,  0.5 },
+    };
+
+    Vec2i edges[12] = {
+        { 0, 1 },
+        { 1, 2 },
+        { 2, 3 },
+        { 3, 0 },
+
+        { 4, 5 },
+        { 5, 6 },
+        { 6, 7 },
+        { 7, 4 },
+
+        { 0, 4 },
+        { 1, 5 },
+        { 2, 6 },
+        { 3, 7 },
+    };
+    Shape shape = {
+        .vertexes = malloc(sizeof(vertexes)),
+        .vertex_count = arrlen(vertexes),
+        .edges = malloc(sizeof(edges)),
+        .edge_count = arrlen(edges),
+        .pos = pos,
+    };
+
+    memcpy(shape.vertexes, vertexes, sizeof(vertexes));
+    memcpy(shape.edges, edges, sizeof(edges));
+    shape_translate(shape, pos);
+
+    return shape;
+}
+
+void draw_shape(Shape s)
+{
+    for (size_t i = 0; i < s.edge_count; i++)
+    {
+        Vec3f p3d1 = s.vertexes[s.edges[i].x];
+        Vec3f p3d2 = s.vertexes[s.edges[i].y];
+        Vec2f p2d1 = project(p3d1);
+        Vec2f p2d2 = project(p3d2);
+        linep(p2d1, p2d2);
+    }
+}
 
 int main(void)
 {
-    printf("%d us\n", delta_time_us);
+    printf("%d us\n", frame_time_us);
     atexit(cleanup);
     signal(SIGINT, sighandle);
 
     cursor_hide();
 
-    float dz = 2;
+    Shape c1 = cube(vec3f(-0.75, 0.5, 2.5));
+    Shape c2 = cube(vec3f(0.75, 0.5, 2));
+    // Shape floor = cube(vec3f(0, -9, 3));
+    // shape_scale_xyz(floor, 2, 0.1, 2);
+    // shape_rot_x(floor, -M_PI / 7);
+
     float angle = 0;
     float dt = 1;
     while (1)
@@ -284,25 +494,23 @@ int main(void)
         width = win.ws_col;
         height = win.ws_row;
 
-        for (int i = 0; i < EDGE_COUNT; i++)
-        {
-            Vec3f p3d1 = vertexes[edges[i][0]];
-            p3d1 = rotate_x(p3d1, angle);
-            p3d1 = rotate_y(p3d1, angle);
-            p3d1 = rotate_z(p3d1, angle);
-            p3d1 = translate_z(p3d1, dz);
+        // draw_shape(floor);
 
-            Vec3f p3d2 = vertexes[edges[i][1]];
-            p3d2 = rotate_x(p3d2, angle);
-            p3d2 = rotate_y(p3d2, angle);
-            p3d2 = rotate_z(p3d2, angle);
-            p3d2 = translate_z(p3d2, dz);
+        Shape copy;
 
-            Vec2f p2d1 = project(p3d1);
-            Vec2f p2d2 = project(p3d2);
-            linep(p2d1, p2d2);
-        }
+        shape_copy(&copy, &c1);
+        shape_rot_x(copy, angle);
+        shape_rot_y(copy, angle);
+        shape_rot_z(copy, angle);
+        draw_shape(copy);
 
+        shape_copy(&copy, &c2);
+        shape_rot_x(copy, angle);
+        shape_rot_y(copy, angle);
+        shape_rot_z(copy, angle);
+        draw_shape(copy);
+
+        shape_free(copy);
         // circlef(-0.5, 0.5, 0.2);
 
         // TODO: Optimize
@@ -313,11 +521,6 @@ int main(void)
         {
             angle = 0;
         }
-        // dz += 0.01;
-        // if (dz > 2)
-        // {
-        //     dz = 0;
-        // }
 
         struct timespec end;
         clock_gettime(CLOCK_MONOTONIC, &end);
