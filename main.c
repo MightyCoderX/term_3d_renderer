@@ -145,6 +145,32 @@ void linep(Point2D p1, Point2D p2)
     linef(p1.x, p1.y, p2.x, p2.y);
 }
 
+void circlef(float cx, float cy, float r)
+{
+    for(float i = 0; i < 2*M_PI; i += M_PI/90)
+    {
+        float x = cx + cos(i)*r;
+        float y = cy + sin(i)*r;
+        pointf(x, y);
+    }
+}
+
+void circlep(Point2D p, float r)
+{
+    circlef(p.x, p.y, r);
+}
+
+void torus(float cx, float cy, float ir, float tr)
+{
+    for(float i = 0; i < 2*M_PI; i += M_PI/90)
+    {
+        float tx = cx + cos(i)*ir;
+        float ty = cy + sin(i)*ir;
+        circlef(tx, ty, tr);
+    }
+
+}
+
 Point2D project(Point3D p)
 {
     return (Point2D) {
@@ -272,6 +298,12 @@ int main(void)
             Point2D p2d2 = project(p3d2);
             linep(p2d1, p2d2);
         }
+
+        circlef(-0.5, 0.5, 0.2);
+
+        // TODO: Optimize
+        // torus(0, 0, 0.25, 0.5);
+
         angle += M_PI / (FPS * 3 * 0.5);
         if (angle > 2 * M_PI)
         {
