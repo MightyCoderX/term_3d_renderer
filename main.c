@@ -192,7 +192,7 @@ Point3D rotate_z(Point3D p, float angle)
     return p;
 }
 
-void cleanup()
+void cleanup(void)
 {
     cursor_show();
 }
