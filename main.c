@@ -1,13 +1,14 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <signal.h>
 
 #define FPS 60
-const int delta_time_us = 1000000 / FPS;
+const int frame_time_us = 1e6 / FPS;
 
 #define cursor_hide() printf("\033[?25l")
 #define cursor_show() printf("\033[?25h")
@@ -271,8 +272,12 @@ int main(void)
 
     float dz = 2;
     float angle = 0;
+    float dt = 1;
     while (1)
     {
+        struct timespec start;
+        clock_gettime(CLOCK_MONOTONIC, &start);
+
         clear();
         ioctl(STDOUT_FILENO, TIOCGWINSZ, &win);
 
@@ -303,7 +308,7 @@ int main(void)
         // TODO: Optimize
         // torus(0, 0, 0.25, 0.5);
 
-        angle += M_PI / (FPS * 3 * 0.5);
+        angle += (M_PI / 2) * dt;
         if (angle > 2 * M_PI)
         {
             angle = 0;
@@ -313,8 +318,23 @@ int main(void)
         // {
         //     dz = 0;
         // }
+
+        struct timespec end;
+        clock_gettime(CLOCK_MONOTONIC, &end);
+
+        float elapsed_ns =
+            (end.tv_nsec - start.tv_nsec) + (end.tv_sec - start.tv_sec) * 1e9;
+        float elapsed_us = elapsed_ns / 1000;
+
+        print_at(0, 0, "%.2f FPS", 1 / dt);
         fflush(stdout);
-        usleep(delta_time_us);
+        if (elapsed_us < frame_time_us)
+        {
+            usleep(frame_time_us - elapsed_us);
+        }
+
+        clock_gettime(CLOCK_MONOTONIC, &end);
+        dt = (end.tv_nsec - start.tv_nsec) / 1e9 + (end.tv_sec - start.tv_sec);
     }
     return 0;
 }
