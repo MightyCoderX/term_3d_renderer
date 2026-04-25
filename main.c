@@ -299,7 +299,7 @@ int main(void)
             linep(p2d1, p2d2);
         }
 
-        circlef(-0.5, 0.5, 0.2);
+        // circlef(-0.5, 0.5, 0.2);
 
         // TODO: Optimize
         // torus(0, 0, 0.25, 0.5);
