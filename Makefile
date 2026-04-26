@@ -6,7 +6,7 @@ LDFLAGS  := -lm
 
 # Warnings
 CFLAGS += -Wall -Wextra -pedantic
-CFLAGS += -Wno-gnu-zero-variadic-macro-arguments
+CFLAGS += -Wno-variadic-macros
 CFLAGS += -Wswitch-enum
 
 TARGET := ./r3ndr
