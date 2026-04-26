@@ -13,9 +13,6 @@
 #include "render.h"
 #include "util.h"
 
-#define FPS 60
-const int frame_time_us = 1e6 / FPS;
-
 static void cleanup(void)
 {
     cursor_show();
@@ -95,8 +92,16 @@ static Shape cube(Vec3f pos)
     return shape;
 }
 
-int main(void)
+int main(int argc, char** argv)
 {
+    if (argc > 2)
+    {
+        fprintf(stderr, "usage: %s [fps]\n", argv[0]);
+        return 1;
+    }
+    const int fps = argc >= 2 ? atoi(argv[1]) : 60;
+    const int frame_time_us = 1e6 / fps;
+
     printf("%d us\n", frame_time_us);
     atexit(cleanup);
     signal(SIGINT, sighandle);
