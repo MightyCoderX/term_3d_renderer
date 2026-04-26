@@ -273,14 +273,27 @@ Vec3f scale_z(Vec3f p, float sz)
 void cleanup(void)
 {
     cursor_show();
+
+void update_winsize()
+{
+    ioctl(STDOUT_FILENO, TIOCGWINSZ, &win);
+
+    width = win.ws_col;
+    height = win.ws_row;
 }
 
 void sighandle(int sig)
 {
-    (void)sig;
-    cleanup();
-    clear();
-    exit(0);
+    switch (sig)
+    {
+    case SIGWINCH:
+        update_winsize();
+        break;
+    case SIGINT:
+        cleanup();
+        exit(0);
+        break;
+    }
 }
 
 typedef struct {
@@ -472,6 +485,8 @@ int main(void)
     printf("%d us\n", frame_time_us);
     atexit(cleanup);
     signal(SIGINT, sighandle);
+    signal(SIGWINCH, sighandle);
+    update_winsize();
 
     cursor_hide();
 
@@ -489,11 +504,6 @@ int main(void)
         clock_gettime(CLOCK_MONOTONIC, &start);
 
         clear();
-        ioctl(STDOUT_FILENO, TIOCGWINSZ, &win);
-
-        width = win.ws_col;
-        height = win.ws_row;
-
         // draw_shape(floor);
 
         Shape copy;
