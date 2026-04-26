@@ -21,11 +21,21 @@ Shape shape_from_arrays(Vec3f* vertexes, size_t vertex_count, Vec2i* edges,
 
 void shape_transf_vertexes(Shape s, float value, Vec3f (*func)(Vec3f, float));
 
+void shape_translate_x(Shape s, float dx);
+void shape_translate_y(Shape s, float dy);
+void shape_translate_z(Shape s, float dz);
 void shape_translate(Shape s, Vec3f dr);
+
+void shape_scale_x(Shape s, float dx);
+void shape_scale_y(Shape s, float dy);
+void shape_scale_z(Shape s, float dz);
 void shape_scale_xyz(Shape sh, float sx, float sy, float sz);
 void shape_scale(Shape sh, float s);
 
-// clang-format off
+void shape_rot_x(Shape s, float ax);
+void shape_rot_y(Shape s, float ay);
+void shape_rot_z(Shape s, float az);
+
 #define transformations \
     X(translate, x)     \
     X(translate, y)     \
@@ -34,16 +44,9 @@ void shape_scale(Shape sh, float s);
     X(scale, y)         \
     X(scale, z)
 
-#define X(transf, axis) void shape_##transf##_##axis(Shape s, float d##axis);
-transformations
-#undef X
-
 #define rotations \
     X(x)          \
     X(y)          \
     X(z)
 
-#define X(axis) void shape_rot_##axis(Shape s, float a##axis);
-rotations
-#undef X
 #endif // !SHAPE_H_
