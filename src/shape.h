@@ -23,6 +23,7 @@ void shape_transf_vertexes(Shape s, float value, Vec3f (*func)(Vec3f, float));
 
 void shape_translate(Shape s, Vec3f dr);
 void shape_scale_xyz(Shape sh, float sx, float sy, float sz);
+void shape_scale(Shape sh, float s);
 
 // clang-format off
 #define transformations \

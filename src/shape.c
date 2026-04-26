@@ -66,6 +66,11 @@ void shape_scale_xyz(Shape sh, float sx, float sy, float sz)
     shape_scale_z(sh, sz);
 }
 
+void shape_scale(Shape sh, float s)
+{
+    shape_scale_xyz(sh, s, s, s);
+}
+
 // clang-format off
 #define X(transf, axis)                                     \
     void shape_##transf##_##axis(Shape s, float d##axis)    \
