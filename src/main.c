@@ -16,13 +16,13 @@
 #define FPS 60
 const int frame_time_us = 1e6 / FPS;
 
-void cleanup(void)
+static void cleanup(void)
 {
     cursor_show();
     clear();
 }
 
-void update_winsize(void)
+static void update_winsize(void)
 {
     struct winsize win;
     ioctl(STDOUT_FILENO, TIOCGWINSZ, &win);
@@ -31,7 +31,7 @@ void update_winsize(void)
     height = win.ws_row;
 }
 
-void sighandle(int sig)
+static void sighandle(int sig)
 {
     switch (sig)
     {
@@ -50,7 +50,7 @@ void sighandle(int sig)
     }
 }
 
-Shape cube(Vec3f pos)
+static Shape cube(Vec3f pos)
 {
     Vec3f vertexes[] = {
         {  0.5,  0.5, -0.5 },
