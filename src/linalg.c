@@ -29,14 +29,6 @@ Vec3f vec3f(float x, float y, float z)
     return (Vec3f) { x, y, z };
 }
 
-Vec3f vec3f_scale(Vec3f v, float s)
-{
-    v.x *= s;
-    v.y *= s;
-    v.z *= s;
-    return v;
-}
-
 Vec3f translate_x(Vec3f p, float dx)
 {
     p.x += dx;

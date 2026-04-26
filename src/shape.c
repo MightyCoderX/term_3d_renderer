@@ -78,7 +78,7 @@ transformations
 #define X(axis)                                           \
     void shape_rot_##axis(Shape s, float a##axis)         \
     {                                                     \
-        shape_translate(s, vec3f_scale(s.pos, -1));       \
+        shape_translate(s, scale(s.pos, -1));       \
         shape_transf_vertexes(s, a##axis, rotate_##axis); \
         shape_translate(s, s.pos);                        \
     }

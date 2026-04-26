@@ -23,7 +23,6 @@ typedef struct {
 } Vec3f;
 
 Vec3f vec3f(float x, float y, float z);
-Vec3f vec3f_scale(Vec3f v, float s);
 
 Vec3f translate_x(Vec3f p, float dx);
 Vec3f translate_y(Vec3f p, float dy);
