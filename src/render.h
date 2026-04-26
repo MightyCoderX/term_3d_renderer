@@ -13,7 +13,7 @@
 #define cursor_hide() writeansi(ANSI_HIDECUR)
 #define cursor_show() writeansi(ANSI_SHOWCUR)
 #define clear() writeansi(ANSI_CLRSCRN)
-#define moveto(x, y) printf("\033[%d;%dH", (int)(y), (int)(x))
+#define moveto(x, y) printf("\033[%d;%dH", (int)(y) + 1, (int)(x) + 1)
 #define print_at(x, y, fmt, ...) \
     moveto((x), (y));            \
     printf(fmt, ##__VA_ARGS__)

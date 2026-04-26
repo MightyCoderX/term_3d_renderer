@@ -27,7 +27,7 @@ Vec2f screenp(Vec2f p)
 void pointf(float x, float y)
 {
     Vec2f p2d = screen(x, y);
-    printf("\033[%d;%dH%c", (int)round(p2d.y), (int)round(p2d.x), '#');
+    printf("\033[%d;%dH%c", (int)round(p2d.y) + 1, (int)round(p2d.x) + 1, '#');
 }
 
 void pointp(Vec2f p)
