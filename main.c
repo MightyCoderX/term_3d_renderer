@@ -273,6 +273,8 @@ Vec3f scale_z(Vec3f p, float sz)
 void cleanup(void)
 {
     cursor_show();
+    clear();
+}
 
 void update_winsize()
 {
@@ -289,6 +291,11 @@ void sighandle(int sig)
     case SIGWINCH:
         update_winsize();
         break;
+    case SIGABRT:
+        cleanup();
+        abort();
+    case SIGTERM:
+    case SIGHUP:
     case SIGINT:
         cleanup();
         exit(0);
@@ -485,6 +492,9 @@ int main(void)
     printf("%d us\n", frame_time_us);
     atexit(cleanup);
     signal(SIGINT, sighandle);
+    signal(SIGTERM, sighandle);
+    signal(SIGHUP, sighandle);
+    signal(SIGABRT, sighandle);
     signal(SIGWINCH, sighandle);
     update_winsize();
 
