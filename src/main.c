@@ -167,7 +167,7 @@ void cleanup(void)
     clear();
 }
 
-void update_winsize()
+void update_winsize(void)
 {
     ioctl(STDOUT_FILENO, TIOCGWINSZ, &win);
 
