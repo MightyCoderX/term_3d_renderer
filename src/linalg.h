@@ -28,12 +28,20 @@ Vec3f vec3f_scale(Vec3f v, float s);
 Vec3f translate_x(Vec3f p, float dx);
 Vec3f translate_y(Vec3f p, float dy);
 Vec3f translate_z(Vec3f p, float dz);
+Vec3f translate_xyz(Vec3f p, float dx, float dy, float dz);
+Vec3f translate(Vec3f p, float dr);
+
 Vec3f rotate_x(Vec3f p, float ax);
 Vec3f rotate_y(Vec3f p, float ay);
 Vec3f rotate_z(Vec3f p, float az);
+Vec3f rotate_xyz(Vec3f p, float ax, float ay, float az);
+Vec3f rotate(Vec3f p, float angle);
+
 Vec3f scale_x(Vec3f p, float sx);
 Vec3f scale_y(Vec3f p, float sy);
 Vec3f scale_z(Vec3f p, float sz);
+Vec3f scale_xyz(Vec3f p, float sx, float sy, float sz);
+Vec3f scale(Vec3f p, float s);
 
 Vec2f project(Vec3f p);
 
