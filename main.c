@@ -12,9 +12,14 @@
 #define FPS 60
 const int frame_time_us = 1e6 / FPS;
 
-#define cursor_hide() printf("\033[?25l")
-#define cursor_show() printf("\033[?25h")
-#define clear() printf("\033[H\033[J")
+#define ANSI_HIDECUR "\033[?25l"
+#define ANSI_SHOWCUR "\033[?25h"
+#define ANSI_CLRSCRN "\033[H\033[J"
+#define writeansi(ansi_code) write(1, ansi_code, sizeof(ansi_code) - 1)
+
+#define cursor_hide() writeansi(ANSI_HIDECUR)
+#define cursor_show() writeansi(ANSI_SHOWCUR)
+#define clear() writeansi(ANSI_CLRSCRN)
 #define moveto(x, y) printf("\033[%d;%dH", (int)(y), (int)(x))
 #define print_at(x, y, fmt, ...) \
     moveto((x), (y));            \
@@ -23,7 +28,7 @@ const int frame_time_us = 1e6 / FPS;
 #define RED "\033[31m"
 #define RESET "\033[0m"
 
-#define stroke(color) printf("%s", color)
+#define stroke(color) writeansi(color)
 
 #define arrlen(arr) sizeof(arr) / sizeof(arr[0])
 
@@ -293,11 +298,11 @@ void sighandle(int sig)
         break;
     case SIGABRT:
         cleanup();
-        abort();
-    case SIGTERM:
+        _exit(1);
+        break;
+    case SIGTERM: // fall-through intended
     case SIGHUP:
     case SIGINT:
-        cleanup();
         exit(0);
         break;
     }
