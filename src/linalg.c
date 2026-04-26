@@ -54,6 +54,12 @@ Vec3f translate_xyz(Vec3f p, float dx, float dy, float dz)
     p = translate_z(p, dz);
     return p;
 }
+
+Vec3f translate_vec(Vec3f p, Vec3f dr)
+{
+    return translate_xyz(p, dr.x, dr.y, dr.z);
+}
+
 Vec3f translate(Vec3f p, float dr)
 {
     return translate_xyz(p, dr, dr, dr);
@@ -101,6 +107,11 @@ Vec3f rotate_xyz(Vec3f p, float ax, float ay, float az)
     return p;
 }
 
+Vec3f rotate_vec(Vec3f p, Vec3f dr)
+{
+    return rotate_xyz(p, dr.x, dr.y, dr.z);
+}
+
 Vec3f rotate(Vec3f p, float angle)
 {
     return rotate_xyz(p, angle, angle, angle);
@@ -131,6 +142,11 @@ Vec3f scale_xyz(Vec3f p, float sx, float sy, float sz)
     p = scale_z(p, sz);
 
     return p;
+}
+
+Vec3f scale_vec(Vec3f p, Vec3f s)
+{
+    return scale_xyz(p, s.x, s.y, s.z);
 }
 
 Vec3f scale(Vec3f p, float s)
