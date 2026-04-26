@@ -18,10 +18,21 @@ char* vec2f_to_str(Vec2f p)
 {
     const char* fmt = "(%.2f %.2f)\n";
     char* str = malloc(32);
+    if (str == NULL)
+    {
+        perror("malloc failed, buy more ram");
+        exit(1);
+    }
     int len = snprintf(str, 32, fmt, p.x, p.y);
-    snprintf(str, len, fmt, p.x, p.y);
+    char* new_str = realloc(str, len + 1);
+    if (new_str == NULL)
+    {
+        perror("realloc failed, buy more ram");
+        exit(1);
+    }
+    snprintf(new_str, len + 1, fmt, p.x, p.y);
 
-    return str;
+    return new_str;
 }
 
 Vec3f vec3f(float x, float y, float z)
